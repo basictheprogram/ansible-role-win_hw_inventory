@@ -1,0 +1,104 @@
+---
+- name: Run preflight assertions
+  ansible.builtin.include_tasks: preflight.yml
+  tags: win_hw_inventory
+
+# ---------------------------------------------------------------------------
+# WMI queries — each registers a variable prefixed win_hw_inventory_
+# changed_when: false because these are read-only queries.
+# ---------------------------------------------------------------------------
+
+- name: Gather hardware serial number
+  ansible.windows.win_shell: |
+    $out = (Get-CimInstance -ClassName Win32_BIOS).SerialNumber
+    $out.Trim()
+  args:
+    executable: powershell
+  register: win_hw_inventory_serial
+  changed_when: false
+  tags: win_hw_inventory
+
+- name: Gather CPU model
+  ansible.windows.win_shell: |
+    $out = (Get-CimInstance -ClassName Win32_Processor | Select-Object -First 1).Name
+    $out.Trim()
+  args:
+    executable: powershell
+  register: win_hw_inventory_cpu
+  changed_when: false
+  tags: win_hw_inventory
+
+- name: Gather first fixed disk size (bytes)
+  ansible.windows.win_shell: |
+    $disk = Get-CimInstance -ClassName Win32_DiskDrive |
+      Where-Object { $_.MediaType -eq '{{ win_inventory_disk_media_filter }}' } |
+      Select-Object -First 1
+    $disk.Size
+  args:
+    executable: powershell
+  register: win_hw_inventory_disk
+  changed_when: false
+  tags: win_hw_inventory
+
+- name: Gather total physical RAM (bytes)
+  ansible.windows.win_shell: |
+    (Get-CimInstance -ClassName Win32_ComputerSystem).TotalPhysicalMemory
+  args:
+    executable: powershell
+  register: win_hw_inventory_ram
+  changed_when: false
+  tags: win_hw_inventory
+
+- name: Gather Windows release version from registry
+  ansible.windows.win_shell: |
+    (Get-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -Name DisplayVersion).DisplayVersion
+  args:
+    executable: powershell
+  register: win_hw_inventory_win_version
+  changed_when: false
+  tags: win_hw_inventory
+
+- name: Gather hardware model (manufacturer and model)
+  ansible.windows.win_shell: |
+    $cs = Get-CimInstance -ClassName Win32_ComputerSystem
+    "$($cs.Manufacturer.Trim()) $($cs.Model.Trim())"
+  args:
+    executable: powershell
+  register: win_hw_inventory_hw_model
+  changed_when: false
+  tags: win_hw_inventory
+
+- name: Gather first physical Ethernet MAC address
+  ansible.windows.win_shell: |
+    $nic = Get-CimInstance -ClassName Win32_NetworkAdapter |
+      Where-Object { $_.AdapterTypeId -eq {{ win_inventory_nic_type_id }} -and $_.PhysicalAdapter -eq $true } |
+      Select-Object -First 1
+    $nic.MACAddress
+  args:
+    executable: powershell
+  register: win_hw_inventory_mac
+  changed_when: false
+  tags: win_hw_inventory
+
+# ---------------------------------------------------------------------------
+# Write JSON output to the control node
+# ---------------------------------------------------------------------------
+
+- name: Ensure output directory exists on control node
+  ansible.builtin.file:
+    path: "{{ win_inventory_output_dir }}"
+    state: directory
+    mode: "0750"
+  delegate_to: localhost
+  run_once: false
+  when: win_inventory_fetch_to_controller
+  tags: win_hw_inventory
+
+- name: Write inventory JSON file to control node
+  ansible.builtin.template:
+    src: inventory.json.j2
+    dest: "{{ win_inventory_output_dir }}/{{ inventory_hostname }}.json"
+    mode: "0640"
+  delegate_to: localhost
+  when: win_inventory_fetch_to_controller
+  tags: win_hw_inventory

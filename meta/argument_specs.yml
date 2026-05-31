@@ -1,0 +1,35 @@
+---
+argument_specs:
+  main:
+    short_description: "Collect Windows hardware and OS inventory via WMI"
+    description: >
+      Queries WMI on Windows hosts to collect hardware serial number, CPU model,
+      disk size, RAM, Windows release version, hardware model, and Ethernet MAC
+      address. Renders results as JSON and writes one file per host to the
+      control node.
+    options:
+      win_inventory_output_dir:
+        type: str
+        required: false
+        default: "/tmp/ansible_inventory"
+        description: >
+          Absolute path on the Ansible control node where JSON inventory files
+          are written. The directory is created if it does not exist. Files are
+          named <inventory_hostname>.json and overwritten on each run.
+
+      win_inventory_output_format:
+        type: str
+        required: false
+        default: "json"
+        description: >
+          Output format for inventory files. Only "json" is currently
+          implemented. The value "csv" is reserved for a future extension.
+
+      win_inventory_fetch_to_controller:
+        type: bool
+        required: false
+        default: true
+        description: >
+          When true, the role creates the output directory and writes the JSON
+          file to the control node using delegate_to: localhost. Set to false
+          to skip the write step (useful for dry-run or testing).

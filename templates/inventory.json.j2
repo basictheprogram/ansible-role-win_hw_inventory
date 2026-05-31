@@ -1,0 +1,10 @@
+{
+  "hostname": "{{ inventory_hostname }}",
+  "serial_number": "{{ win_hw_inventory_serial.stdout | trim }}",
+  "cpu_model": "{{ win_hw_inventory_cpu.stdout | trim }}",
+  "disk_size_gb": {{ (win_hw_inventory_disk.stdout | trim | int) // 1073741824 }},
+  "ram_gb": {{ ((win_hw_inventory_ram.stdout | trim | int) / 1073741824) | round(2) }},
+  "windows_version": "{{ win_hw_inventory_win_version.stdout | trim }}",
+  "hardware_model": "{{ win_hw_inventory_hw_model.stdout | trim }}",
+  "mac_address_ethernet": "{{ win_hw_inventory_mac.stdout | trim }}"
+}

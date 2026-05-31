@@ -1,0 +1,12 @@
+---
+# Directory on the Ansible control node where JSON inventory files are written.
+# Created automatically if it does not exist.
+win_inventory_output_dir: "/tmp/ansible_inventory"
+
+# Output format. Only "json" is currently implemented; "csv" is reserved for
+# a future extension (see open question #2 in CLAUDE.md).
+win_inventory_output_format: "json"
+
+# When true, the role writes the JSON file to the control node via
+# delegate_to: localhost. Set to false to skip writing (e.g. for dry-run).
+win_inventory_fetch_to_controller: true

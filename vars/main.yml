@@ -1,0 +1,13 @@
+---
+# Internal role variables — not user-overridable in the normal sense.
+# These are implementation details; change them only if WMI behaviour changes.
+
+# PowerShell output encoding for win_shell commands.
+win_inventory_ps_encoding: "UTF8"
+
+# Win32_DiskDrive.MediaType string that identifies fixed (non-removable) disks.
+win_inventory_disk_media_filter: "Fixed hard disk media"
+
+# Win32_NetworkAdapter.AdapterTypeId value for physical Ethernet adapters.
+# 0 = Ethernet 802.3; excludes Wi-Fi, VPN virtual adapters, etc.
+win_inventory_nic_type_id: 0

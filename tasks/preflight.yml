@@ -1,0 +1,28 @@
+---
+- name: Assert minimum Ansible version
+  ansible.builtin.assert:
+    that:
+      - ansible_version.full is version('2.20', '>=')
+    fail_msg: >-
+      win_hw_inventory requires Ansible >= 2.20.
+      Running {{ ansible_version.full }}.
+    quiet: true
+
+- name: Assert target host is Windows
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['os_family'] == 'Windows'
+    fail_msg: >-
+      win_hw_inventory targets Windows hosts only.
+      Host {{ inventory_hostname }} reports os_family={{ ansible_facts['os_family'] }}.
+    quiet: true
+
+- name: Assert win_inventory_output_dir is set and non-empty
+  ansible.builtin.assert:
+    that:
+      - win_inventory_output_dir is defined
+      - win_inventory_output_dir | length > 0
+    fail_msg: >-
+      win_inventory_output_dir must be a non-empty string.
+      Current value: {{ win_inventory_output_dir | default('(undefined)') }}
+    quiet: true
